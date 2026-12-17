@@ -133,6 +133,13 @@
     components.msftVpn.tray.enable = true;
     components.azureDevProxy.enable = true;
   };
+  services.himmelblau.keyringUnlock = true;
+
+  # Let PipeWire set its own nice level so it never depends on RTKit, whose
+  # polkit checks can stall on slow himmelblau group lookups at login.
+  security.pam.loginLimits = [
+    { domain = "mwardrop"; type = "-"; item = "nice"; value = "-11"; }
+  ];
 
 
   # programs.firefox.enable = true;
@@ -143,6 +150,16 @@
     dbeaver-bin
     vscode-fhs
   ];
+
+  systemd.services.framework-charge-limit = {
+    description = "Set Framework battery charge limit";
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${pkgs.framework-tool}/bin/framework_tool --charge-limit 80";
+    };
+  };
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.
